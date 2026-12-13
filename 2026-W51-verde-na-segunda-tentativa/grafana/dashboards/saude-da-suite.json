@@ -1,0 +1,124 @@
+{
+  "uid": "saude-da-suite",
+  "title": "Saúde da suíte (dados sintéticos)",
+  "description": "Histórico sintético de 30 dias de uma suíte de testes. Nenhum dado vem de sistema real.",
+  "tags": [
+    "mini-projetos-qe",
+    "dados-sinteticos"
+  ],
+  "timezone": "utc",
+  "editable": true,
+  "schemaVersion": 41,
+  "version": 1,
+  "refresh": "",
+  "time": {
+    "from": "2026-11-09T00:00:00Z",
+    "to": "2026-12-09T00:00:00Z"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Execuções verdes",
+      "description": "Execuções em que todos os testes terminaram passando, contando as novas tentativas.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "historico-suite"
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "historico-suite"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "WITH por_execucao AS (\n  SELECT execucao_id,\n         MIN(dia) AS dia,\n         SUM(CASE WHEN passou THEN 0 ELSE 1 END) AS falhas_finais,\n         SUM(CASE WHEN tentativas > 1 THEN 1 ELSE 0 END) AS testes_com_nova_tentativa,\n         SUM(duracao_ms) AS duracao_ms\n  FROM resultados\n  WHERE $__timeFilter(inicio)\n  GROUP BY execucao_id\n)\nSELECT ROUND(100.0 * SUM(CASE WHEN falhas_finais = 0 THEN 1 ELSE 0 END) / COUNT(*), 1) AS \"Execuções verdes\"\nFROM por_execucao"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Duração da suíte (minutos)",
+      "description": "Soma do tempo de todos os testes de cada execução, incluindo as novas tentativas.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "historico-suite"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 1,
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "pointSize": 4,
+            "showPoints": "always"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "historico-suite"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT MIN(inicio) AS \"time\",\n       ROUND(SUM(duracao_ms) / 60000.0, 2) AS \"Duração da suíte\"\nFROM resultados\nWHERE $__timeFilter(inicio)\nGROUP BY execucao_id\nORDER BY 1"
+        }
+      ]
+    }
+  ]
+}
