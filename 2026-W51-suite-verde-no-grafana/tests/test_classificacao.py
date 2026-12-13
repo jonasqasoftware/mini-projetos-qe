@@ -1,8 +1,10 @@
 import pytest
 from classificacao import (
     FALHOU,
+    INSTAVEL,
     PASSOU,
     VERDE,
+    VERDE_COM_REPETICAO,
     VERMELHA,
     classificar_execucao,
     classificar_teste,
@@ -28,3 +30,15 @@ def test_execucao_com_falha_e_vermelha():
 
 def test_execucao_so_com_testes_aprovados_e_verde():
     assert classificar_execucao([PASSOU, PASSOU]) == VERDE
+
+
+def test_teste_que_so_passou_ao_repetir_e_instavel():
+    assert classificar_teste([False, True]) == INSTAVEL
+
+
+def test_execucao_verde_so_por_repeticao_nao_conta_como_verde_de_primeira():
+    assert classificar_execucao([PASSOU, INSTAVEL]) == VERDE_COM_REPETICAO
+
+
+def test_falha_pesa_mais_que_instabilidade():
+    assert classificar_execucao([INSTAVEL, FALHOU]) == VERMELHA
