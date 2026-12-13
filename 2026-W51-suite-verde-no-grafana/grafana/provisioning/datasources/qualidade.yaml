@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: Qualidade da suíte
+    uid: qualidade
+    type: grafana-postgresql-datasource
+    url: banco:5432
+    user: painel
+    isDefault: true
+    editable: false
+    jsonData:
+      database: qualidade
+      sslmode: disable
+      postgresVersion: 1700
+    secureJsonData:
+      password: painel
